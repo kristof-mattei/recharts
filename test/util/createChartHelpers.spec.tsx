@@ -201,6 +201,56 @@ describe('Chart Helpers', () => {
       );
       expect(invalidFormatterChart).toBeDefined();
     });
+
+    it('should type series name and Tooltip names with TName when provided', () => {
+      const Typed = createHorizontalChart<ExampleDataPoint, string, number, 'Series A' | 'Series B'>()({
+        Area,
+        AreaChart,
+        Tooltip,
+        XAxis,
+      });
+
+      const validChart = (
+        <Typed.AreaChart data={data} width={400} height={400}>
+          <Typed.XAxis dataKey="name" />
+          <Typed.Area dataKey="value" name="Series A" isAnimationActive={false} />
+          <Typed.Tooltip
+            formatter={(value: number | undefined, name: 'Series A' | 'Series B' | undefined) => `${name}: ${value}`}
+          />
+        </Typed.AreaChart>
+      );
+      expect(validChart).toBeDefined();
+
+      const invalidNameChart = (
+        <Typed.AreaChart data={data} width={400} height={400}>
+          {/* @ts-expect-error name must be assignable to TName */}
+          <Typed.Area dataKey="value" name="Series C" isAnimationActive={false} />
+        </Typed.AreaChart>
+      );
+      expect(invalidNameChart).toBeDefined();
+    });
+
+    it('should default TName to the keys of TData, matching the runtime name ?? dataKey fallback', () => {
+      const Typed = createHorizontalChart<ExampleDataPoint, string, number>()({
+        Area,
+        AreaChart,
+      });
+
+      const keyNamedChart = (
+        <Typed.AreaChart data={data} width={400} height={400}>
+          <Typed.Area dataKey="value" name="value" isAnimationActive={false} />
+        </Typed.AreaChart>
+      );
+      expect(keyNamedChart).toBeDefined();
+
+      const labelNamedChart = (
+        <Typed.AreaChart data={data} width={400} height={400}>
+          {/* @ts-expect-error a custom display name requires widening TName, the default is keyof TData */}
+          <Typed.Area dataKey="value" name="Custom Label" isAnimationActive={false} />
+        </Typed.AreaChart>
+      );
+      expect(labelNamedChart).toBeDefined();
+    });
   });
 
   describe('createVerticalChart', () => {

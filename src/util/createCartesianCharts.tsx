@@ -19,7 +19,15 @@ import { CartesianChartProps } from './types';
 import { TooltipProps } from '../component/Tooltip';
 import { NameType, ValueType } from '../component/DefaultTooltipContent';
 
-export type TypedHorizontalChartContext<TData, TCategorical, TNumerical, TComponents> = {
+type WithSeriesName<TProps, TName> = Omit<TProps, 'name'> & { name?: TName };
+
+export type TypedHorizontalChartContext<
+  TData,
+  TCategorical,
+  TNumerical,
+  TComponents,
+  TName extends NameType = Extract<keyof TData, NameType>,
+> = {
   AreaChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
   BarChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
   LineChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
@@ -34,21 +42,27 @@ export type TypedHorizontalChartContext<TData, TCategorical, TNumerical, TCompon
         : K extends 'ZAxis'
           ? React.ComponentType<ZAxisProps<TData, TNumerical>>
           : K extends 'Area'
-            ? React.ComponentType<AreaProps<TData, TNumerical>>
+            ? React.ComponentType<WithSeriesName<AreaProps<TData, TNumerical>, TName>>
             : K extends 'Bar'
-              ? React.ComponentType<BarProps<TData, TNumerical>>
+              ? React.ComponentType<WithSeriesName<BarProps<TData, TNumerical>, TName>>
               : K extends 'Line'
-                ? React.ComponentType<LineProps<TData, TNumerical>>
+                ? React.ComponentType<WithSeriesName<LineProps<TData, TNumerical>, TName>>
                 : K extends 'Scatter'
-                  ? React.ComponentType<ScatterProps<TData, TNumerical>>
+                  ? React.ComponentType<WithSeriesName<ScatterProps<TData, TNumerical>, TName>>
                   : K extends 'Tooltip'
-                    ? React.ComponentType<TooltipProps<Extract<TNumerical, ValueType>, Extract<keyof TData, NameType>>>
+                    ? React.ComponentType<TooltipProps<Extract<TNumerical, ValueType>, TName>>
                     : TComponents[K];
   },
   'Funnel' | 'FunnelChart'
 >;
 
-export type TypedVerticalChartContext<TData, TCategorical, TNumerical, TComponents> = {
+export type TypedVerticalChartContext<
+  TData,
+  TCategorical,
+  TNumerical,
+  TComponents,
+  TName extends NameType = Extract<keyof TData, NameType>,
+> = {
   AreaChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
   BarChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
   LineChart: React.ComponentType<Omit<CartesianChartProps<TData>, 'layout'>>;
@@ -63,17 +77,17 @@ export type TypedVerticalChartContext<TData, TCategorical, TNumerical, TComponen
       : K extends 'ZAxis'
         ? React.ComponentType<ZAxisProps<TData, TNumerical>>
         : K extends 'Area'
-          ? React.ComponentType<AreaProps<TData, TNumerical>>
+          ? React.ComponentType<WithSeriesName<AreaProps<TData, TNumerical>, TName>>
           : K extends 'Bar'
-            ? React.ComponentType<BarProps<TData, TNumerical>>
+            ? React.ComponentType<WithSeriesName<BarProps<TData, TNumerical>, TName>>
             : K extends 'Line'
-              ? React.ComponentType<LineProps<TData, TNumerical>>
+              ? React.ComponentType<WithSeriesName<LineProps<TData, TNumerical>, TName>>
               : K extends 'Scatter'
-                ? React.ComponentType<ScatterProps<TData, TNumerical>>
+                ? React.ComponentType<WithSeriesName<ScatterProps<TData, TNumerical>, TName>>
                 : K extends 'Funnel'
-                  ? React.ComponentType<FunnelProps<TData, TNumerical>>
+                  ? React.ComponentType<WithSeriesName<FunnelProps<TData, TNumerical>, TName>>
                   : K extends 'Tooltip'
-                    ? React.ComponentType<TooltipProps<Extract<TNumerical, ValueType>, Extract<keyof TData, NameType>>>
+                    ? React.ComponentType<TooltipProps<Extract<TNumerical, ValueType>, TName>>
                     : TComponents[K];
 };
 
@@ -124,12 +138,17 @@ export type NoFunnel<T> = 'Funnel' extends keyof T ? never : 'FunnelChart' exten
  * @since 3.8
  * @see {@link https://recharts.github.io/en-US/guide/typescript/ Guide: Strong typing for Recharts components}
  */
-export function createHorizontalChart<TData, TCategorical = string, TNumerical = number>() {
+export function createHorizontalChart<
+  TData,
+  TCategorical = string,
+  TNumerical = number,
+  TName extends NameType = Extract<keyof TData, NameType>,
+>() {
   return function withComponents<TComponents extends Record<string, any>>(components: NoFunnel<TComponents>) {
     return {
       ...createCartesianCharts<TData>('horizontal'),
       ...components,
-    } as unknown as TypedHorizontalChartContext<TData, TCategorical, TNumerical, TComponents>;
+    } as unknown as TypedHorizontalChartContext<TData, TCategorical, TNumerical, TComponents, TName>;
   };
 }
 
@@ -166,7 +185,12 @@ export function createHorizontalChart<TData, TCategorical = string, TNumerical =
  * @since 3.8
  * @see {@link https://recharts.github.io/en-US/guide/typescript/ Guide: Strong typing for Recharts components}
  */
-export function createVerticalChart<TData, TCategorical = string, TNumerical = number>() {
+export function createVerticalChart<
+  TData,
+  TCategorical = string,
+  TNumerical = number,
+  TName extends NameType = Extract<keyof TData, NameType>,
+>() {
   return function withComponents<TComponents extends Record<string, any>>(components: TComponents) {
     return {
       ...createCartesianCharts<TData>('vertical'),
@@ -174,6 +198,6 @@ export function createVerticalChart<TData, TCategorical = string, TNumerical = n
         <OriginalFunnelChart {...props} layout="vertical" />
       ),
       ...components,
-    } as unknown as TypedVerticalChartContext<TData, TCategorical, TNumerical, TComponents>;
+    } as unknown as TypedVerticalChartContext<TData, TCategorical, TNumerical, TComponents, TName>;
   };
 }
